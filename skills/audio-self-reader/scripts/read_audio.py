@@ -55,7 +55,11 @@ def gemini_audio_transcript(mp3_bytes: bytes) -> dict:
         )
         if r.ok:
             txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            return json.loads(txt)
+            parsed = json.loads(txt)
+            if isinstance(parsed, list):
+                return {"lines": parsed}
+            if isinstance(parsed, dict):
+                return parsed
     except Exception as e:
         return {"lines": [], "error": str(e)[:120]}
     return {"lines": []}
